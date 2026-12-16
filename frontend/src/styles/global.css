@@ -1,0 +1,118 @@
+:root {
+  --brand-red: #d9232e;
+  --brand-dark: #14171a;
+  --bg-page: #f2f5f9;
+  --surface: #ffffff;
+  --border-subtle: #e5e9f0;
+  --text-primary: #1a202c;
+  --text-secondary: #5a6577;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg-page);
+  color: var(--text-primary);
+}
+
+.brand-heading {
+  font-family: 'Roboto Condensed', sans-serif;
+  letter-spacing: 0.4px;
+}
+
+.btn-gradient-primary {
+  background: linear-gradient(90deg, #16181d 0%, #c81e2b 100%) !important;
+  border: none !important;
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
+.btn-gradient-primary:hover {
+  opacity: 0.92;
+}
+
+/* Map floating toolbar matching 3dg.vn */
+.map-floating-toolbar {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 960;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: rgba(20, 23, 26, 0.88);
+  backdrop-filter: blur(8px);
+  padding: 6px;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.map-tool-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.map-tool-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.map-tool-btn.active {
+  background: var(--brand-red);
+  color: #ffffff;
+}
+
+.map-status-bar {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  z-index: 900;
+  background: rgba(20, 23, 26, 0.86);
+  color: #f1f5f9;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  backdrop-filter: blur(6px);
+}
+
+.map-floating-panel {
+  position: absolute;
+  top: 16px;
+  right: 68px;
+  z-index: 900;
+  width: 340px;
+  max-height: calc(100% - 32px);
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2);
+  border: 1px solid var(--border-subtle);
+}
+
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  background: #1a202c;
+}
