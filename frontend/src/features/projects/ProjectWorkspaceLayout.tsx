@@ -31,6 +31,8 @@ export const ProjectWorkspaceLayout: React.FC = () => {
   const [project, setProject] = useState<Project | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [layersOpen, setLayersOpen] = useState(false);
+  const [hoveredTab, setHoveredTab] = useState<string | null>(null);
+  const [backHovered, setBackHovered] = useState(false);
 
   const [camera, setCameraState] = useState({
     lat: Number(searchParams.get('lat') ?? 20.0685),
@@ -83,64 +85,165 @@ export const ProjectWorkspaceLayout: React.FC = () => {
       {/* Top Workspace Bar */}
       <header
         style={{
-          height: 54,
-          background: '#14171a',
-          color: '#ffffff',
-          padding: '0 16px',
+          height: 52,
+          background: 'linear-gradient(180deg, #0f172a 0%, #111827 100%)',
+          color: '#f8fafc',
+          padding: '0 14px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          borderBottom: '1px solid #2d3748',
+          gap: 12,
+          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          boxShadow: '0 4px 16px rgba(15, 23, 42, 0.28)',
+          position: 'relative',
+          zIndex: 20,
           flexShrink: 0,
         }}
       >
-        <Space size={14}>
+        {/* Left: Back Button & Project Breadcrumb */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: '1 1 0' }}>
           <Button
             type="text"
-            icon={<ArrowLeftOutlined style={{ color: '#fff' }} />}
+            size="small"
+            aria-label="Quay lại danh sách dự án"
+            icon={<ArrowLeftOutlined style={{ color: '#e2e8f0', fontSize: 14 }} />}
             onClick={() => navigate('/vi/geodetic')}
+            onMouseEnter={() => setBackHovered(true)}
+            onMouseLeave={() => setBackHovered(false)}
+            style={{
+              width: 32,
+              height: 32,
+              borderRadius: 8,
+              background: backHovered ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.06)',
+              border: '1px solid rgba(255, 255, 255, 0.1)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              transition: 'background 0.18s ease, border-color 0.18s ease',
+              flexShrink: 0,
+            }}
           />
-          <Text strong style={{ color: '#ffffff', fontSize: 15 }}>
-            {project.name}
-          </Text>
-        </Space>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+            <Text
+              style={{
+                color: '#94a3b8',
+                fontSize: 12,
+                fontWeight: 500,
+                letterSpacing: '0.02em',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              Dự án
+            </Text>
+            <span style={{ color: 'rgba(148, 163, 184, 0.45)', fontSize: 12 }}>/</span>
+            <Text
+              strong
+              ellipsis={{ tooltip: project.name }}
+              style={{
+                color: '#f8fafc',
+                fontSize: 14,
+                fontWeight: 600,
+                letterSpacing: '-0.01em',
+                maxWidth: 280,
+              }}
+            >
+              {project.name}
+            </Text>
+          </div>
+        </div>
 
-        <Space size={6}>
+        {/* Center: Modern Segmented Pill Tabs */}
+        <nav
+          aria-label="Chế độ xem dự án"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 2,
+            padding: 3,
+            borderRadius: 999,
+            background: 'rgba(255, 255, 255, 0.06)',
+            border: '1px solid rgba(255, 255, 255, 0.09)',
+            boxShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.25)',
+            flexShrink: 0,
+          }}
+        >
           {TABS.map((t) => {
             const active = activeTab === t.key;
+            const hovered = hoveredTab === t.key;
             return (
-              <Button
+              <button
                 key={t.key}
-                type={active ? 'primary' : 'text'}
-                danger={active}
-                size="middle"
-                style={{ color: active ? '#fff' : '#cbd5e1', fontWeight: 600 }}
+                type="button"
+                onMouseEnter={() => setHoveredTab(t.key)}
+                onMouseLeave={() => setHoveredTab(null)}
                 onClick={() =>
                   navigate(
                     `/vi/geodetic/projects/${project.id}/${t.key}?lng=${camera.lng.toFixed(6)}&lat=${camera.lat.toFixed(6)}&zoom=${Math.round(camera.zoom)}`,
                   )
                 }
+                style={{
+                  height: 30,
+                  padding: '0 14px',
+                  borderRadius: 999,
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  letterSpacing: '0.01em',
+                  whiteSpace: 'nowrap',
+                  color: active ? '#ffffff' : hovered ? '#f8fafc' : '#cbd5e1',
+                  background: active
+                    ? 'linear-gradient(135deg, #e11d48 0%, #d9232e 100%)'
+                    : hovered
+                      ? 'rgba(255, 255, 255, 0.08)'
+                      : 'transparent',
+                  boxShadow: active ? '0 2px 10px rgba(217, 35, 46, 0.42)' : 'none',
+                  transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                }}
               >
                 {t.label}
-              </Button>
+              </button>
             );
           })}
-        </Space>
+        </nav>
 
-        <Space size={8}>
+        {/* Right: Data & Share Actions */}
+        <Space size={8} style={{ flex: '1 1 0', justifyContent: 'flex-end' }}>
           <Button
+            size="small"
             icon={<DatabaseOutlined />}
             onClick={() => setLayersOpen(true)}
-            style={{ background: '#262b33', color: '#fff', borderColor: '#3a424e' }}
+            style={{
+              height: 32,
+              padding: '0 12px',
+              borderRadius: 8,
+              background: 'rgba(255, 255, 255, 0.07)',
+              color: '#e2e8f0',
+              borderColor: 'rgba(255, 255, 255, 0.14)',
+              fontWeight: 500,
+              fontSize: 12.5,
+            }}
           >
             Dữ liệu dự án
           </Button>
           <Button
+            type="primary"
+            size="small"
             icon={<ShareAltOutlined />}
             onClick={() => setShareOpen(true)}
-            style={{ background: '#262b33', color: '#fff', borderColor: '#3a424e' }}
+            style={{
+              height: 32,
+              padding: '0 14px',
+              borderRadius: 8,
+              background: 'linear-gradient(135deg, #e11d48 0%, #d9232e 100%)',
+              borderColor: '#d9232e',
+              color: '#ffffff',
+              fontWeight: 600,
+              fontSize: 12.5,
+              boxShadow: '0 2px 10px rgba(217, 35, 46, 0.38)',
+            }}
           >
-            Chia sẻ dự án
+            Chia sẻ
           </Button>
         </Space>
       </header>

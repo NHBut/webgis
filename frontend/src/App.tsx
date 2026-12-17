@@ -40,8 +40,9 @@ export const App: React.FC = () => {
       theme={{
         token: {
           colorPrimary: '#d9232e',
-          borderRadius: 8,
-          fontFamily: "'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+          colorBgLayout: '#f8fafc',
+          borderRadius: 10,
+          fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
         },
       }}
     >

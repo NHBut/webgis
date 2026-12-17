@@ -5,7 +5,6 @@ import {
   Dropdown,
   Layout,
   Menu,
-  Space,
   Tag,
   Tooltip,
   Typography,
@@ -85,16 +84,18 @@ export const AdminLayout: React.FC = () => {
   };
 
   return (
-    <Layout style={{ minHeight: '100vh', background: '#f2f5f9' }}>
+    <Layout style={{ minHeight: '100vh', background: '#f8fafc' }}>
       <Sider
         collapsible
         collapsed={collapsed}
         trigger={null}
-        width={260}
-        theme="light"
+        width={264}
+        theme="dark"
+        className="geotwin-dark-sider geotwin-dark-scroll"
         style={{
-          borderRight: '1px solid #e5e9f0',
-          boxShadow: '2px 0 8px rgba(15, 23, 42, 0.03)',
+          background: '#0f172a',
+          borderRight: '1px solid rgba(255, 255, 255, 0.06)',
+          boxShadow: '4px 0 24px rgba(15, 23, 42, 0.14)',
           position: 'sticky',
           top: 0,
           height: '100vh',
@@ -109,23 +110,26 @@ export const AdminLayout: React.FC = () => {
             alignItems: 'center',
             justifyContent: collapsed ? 'center' : 'flex-start',
             padding: collapsed ? '0 12px' : '0 20px',
-            borderBottom: '1px solid #e5e9f0',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
             cursor: 'pointer',
             gap: 10,
           }}
         >
-          <span className="brand-heading" style={{ fontSize: 24, fontWeight: 700, color: '#14171a' }}>
+          <span className="brand-heading" style={{ fontSize: 25, fontWeight: 800, color: '#ffffff' }}>
             3<span style={{ color: '#d9232e' }}>dg</span>
           </span>
           {!collapsed && (
             <Tag
-              color="#d9232e"
               style={{
                 margin: 0,
+                background: 'rgba(217, 35, 46, 0.2)',
+                border: '1px solid rgba(217, 35, 46, 0.45)',
+                color: '#fda4af',
                 fontWeight: 700,
-                fontSize: 11,
-                letterSpacing: 0.8,
-                borderRadius: 4,
+                fontSize: 10.5,
+                letterSpacing: '0.1em',
+                borderRadius: 6,
+                padding: '1px 8px',
               }}
             >
               ADMIN
@@ -134,19 +138,21 @@ export const AdminLayout: React.FC = () => {
         </div>
 
         <Menu
+          theme="dark"
           mode="inline"
           selectedKeys={[selectedKey]}
           items={menuItems}
-          style={{ borderInlineEnd: 'none', padding: '10px 4px' }}
+          style={{ borderInlineEnd: 'none', padding: '12px 0' }}
         />
       </Sider>
 
-      <Layout style={{ background: '#f2f5f9', minWidth: 0 }}>
+      <Layout style={{ background: '#f8fafc', minWidth: 0 }}>
         <Header
           style={{
             height: 64,
             background: '#ffffff',
-            borderBottom: '1px solid #e5e9f0',
+            borderBottom: '1px solid #e2e8f0',
+            boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
             padding: '0 24px',
             display: 'flex',
             alignItems: 'center',
@@ -163,13 +169,13 @@ export const AdminLayout: React.FC = () => {
               type="text"
               icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
               onClick={() => setCollapsed((prev) => !prev)}
-              style={{ fontSize: 16, flexShrink: 0 }}
+              style={{ fontSize: 16, flexShrink: 0, color: '#334155' }}
             />
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: 1 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
               <span
                 style={{
                   width: 4,
-                  height: 18,
+                  height: 20,
                   borderRadius: 2,
                   background: '#d9232e',
                   display: 'inline-block',
@@ -180,7 +186,8 @@ export const AdminLayout: React.FC = () => {
                 strong
                 style={{
                   fontSize: 16,
-                  color: '#14171a',
+                  fontWeight: 700,
+                  color: '#0f172a',
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -191,11 +198,18 @@ export const AdminLayout: React.FC = () => {
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0, minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0, minWidth: 0 }}>
             <Button
               icon={<HomeOutlined />}
               onClick={() => navigate('/vi')}
-              style={{ borderColor: '#d9232e', color: '#d9232e', fontWeight: 500, flexShrink: 0 }}
+              style={{
+                borderColor: 'rgba(217, 35, 46, 0.45)',
+                color: '#d9232e',
+                background: 'rgba(217, 35, 46, 0.04)',
+                fontWeight: 600,
+                flexShrink: 0,
+                borderRadius: 10,
+              }}
             >
               Về trang chủ (/vi)
             </Button>
@@ -207,7 +221,7 @@ export const AdminLayout: React.FC = () => {
                 icon={<CloudUploadOutlined />}
                 onClick={() => navigate('/admin/upload-tracker')}
                 aria-label="Theo dõi tải lên"
-                style={{ flexShrink: 0 }}
+                style={{ flexShrink: 0, borderColor: '#e2e8f0' }}
               />
             </Tooltip>
 
@@ -243,13 +257,15 @@ export const AdminLayout: React.FC = () => {
                   alignItems: 'center',
                   gap: 8,
                   cursor: 'pointer',
-                  padding: '4px 8px',
-                  borderRadius: 8,
+                  padding: '4px 10px',
+                  borderRadius: 10,
+                  border: '1px solid #e2e8f0',
+                  background: '#ffffff',
                   minWidth: 0,
                   maxWidth: 220,
                 }}
               >
-                <Avatar style={{ background: '#d9232e', flexShrink: 0 }}>
+                <Avatar size={30} style={{ background: '#d9232e', flexShrink: 0, fontWeight: 700 }}>
                   {(user?.fullName ?? user?.username ?? 'A').charAt(0).toUpperCase()}
                 </Avatar>
                 <div style={{ lineHeight: 1.25, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
@@ -257,6 +273,7 @@ export const AdminLayout: React.FC = () => {
                     strong
                     style={{
                       fontSize: 13,
+                      color: '#0f172a',
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
@@ -285,7 +302,7 @@ export const AdminLayout: React.FC = () => {
               icon={<LogoutOutlined />}
               onClick={handleLogout}
               title="Đăng xuất"
-              style={{ flexShrink: 0 }}
+              style={{ flexShrink: 0, fontWeight: 600 }}
             >
               Đăng xuất
             </Button>

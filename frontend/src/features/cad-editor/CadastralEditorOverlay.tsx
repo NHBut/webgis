@@ -86,6 +86,7 @@ export const CadastralEditorOverlay: React.FC<Props> = ({
   const [autoSave, setAutoSave] = useState(true);
   const [snapEdge, setSnapEdge] = useState(true);
   const [autoClose, setAutoClose] = useState(true);
+  const [hoveredLayerId, setHoveredLayerId] = useState<number | null>(null);
 
   const selectedFeature = useMemo(
     () => features.find((f) => f.id === selectedFeatureId) ?? null,
@@ -200,6 +201,43 @@ export const CadastralEditorOverlay: React.FC<Props> = ({
     });
   }, [selectedFeature]);
 
+  const darkToolBtnStyle = (active: boolean): React.CSSProperties =>
+    active
+      ? {
+          background: 'linear-gradient(135deg, #e11d48 0%, #d9232e 100%)',
+          borderColor: '#d9232e',
+          color: '#ffffff',
+          fontWeight: 600,
+          boxShadow: '0 2px 8px rgba(217, 35, 46, 0.4)',
+          borderRadius: 7,
+        }
+      : {
+          background: 'rgba(255, 255, 255, 0.08)',
+          borderColor: 'rgba(255, 255, 255, 0.14)',
+          color: '#e2e8f0',
+          fontWeight: 500,
+          borderRadius: 7,
+        };
+
+  const darkGhostBtnStyle: React.CSSProperties = {
+    background: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(255, 255, 255, 0.14)',
+    color: '#e2e8f0',
+    fontWeight: 500,
+    borderRadius: 7,
+  };
+
+  const barDivider = (
+    <span
+      style={{
+        width: 1,
+        height: 18,
+        background: 'rgba(255, 255, 255, 0.14)',
+        flexShrink: 0,
+      }}
+    />
+  );
+
   return (
     <>
       {/* Top Action Bar */}
@@ -210,28 +248,46 @@ export const CadastralEditorOverlay: React.FC<Props> = ({
           left: '50%',
           transform: 'translateX(-50%)',
           zIndex: 950,
-          background: '#14171a',
-          color: '#fff',
+          background: 'rgba(15, 23, 42, 0.88)',
+          backdropFilter: 'blur(12px)',
+          border: '1px solid rgba(255, 255, 255, 0.12)',
+          color: '#f8fafc',
           padding: '6px 12px',
-          borderRadius: 10,
+          borderRadius: 12,
           display: 'flex',
           alignItems: 'center',
-          gap: 8,
-          boxShadow: '0 8px 24px rgba(0,0,0,0.3)',
+          gap: 7,
+          boxShadow: '0 8px 24px rgba(15, 23, 42, 0.28)',
           whiteSpace: 'nowrap',
           flexWrap: 'nowrap',
           maxWidth: 'calc(100% - 24px)',
           overflowX: 'auto',
         }}
       >
-        <Tag color="red" style={{ margin: 0, fontWeight: 700, flexShrink: 0 }}>
+        <Tag
+          style={{
+            margin: 0,
+            fontWeight: 700,
+            fontSize: 11,
+            letterSpacing: '0.03em',
+            flexShrink: 0,
+            background: 'rgba(217, 35, 46, 0.2)',
+            borderColor: 'rgba(244, 63, 94, 0.45)',
+            color: '#fda4af',
+            borderRadius: 6,
+            padding: '1px 8px',
+          }}
+        >
           BIÊN TẬP 63 LỚP
         </Tag>
+
+        {barDivider}
 
         <Button
           size="small"
           type={drawTool === 'select' ? 'primary' : 'default'}
           danger={drawTool === 'select'}
+          style={darkToolBtnStyle(drawTool === 'select')}
           onClick={() => onChangeDrawTool('select')}
         >
           Chọn / Sửa đỉnh (V)
@@ -240,6 +296,7 @@ export const CadastralEditorOverlay: React.FC<Props> = ({
           size="small"
           type={drawTool === 'point' ? 'primary' : 'default'}
           danger={drawTool === 'point'}
+          style={darkToolBtnStyle(drawTool === 'point')}
           onClick={() => onChangeDrawTool('point')}
         >
           Điểm (P)
@@ -249,6 +306,7 @@ export const CadastralEditorOverlay: React.FC<Props> = ({
           icon={<NodeIndexOutlined />}
           type={drawTool === 'line' ? 'primary' : 'default'}
           danger={drawTool === 'line'}
+          style={darkToolBtnStyle(drawTool === 'line')}
           onClick={() => onChangeDrawTool('line')}
         >
           Đường (L)
@@ -258,10 +316,13 @@ export const CadastralEditorOverlay: React.FC<Props> = ({
           icon={<BorderOutlined />}
           type={drawTool === 'polygon' ? 'primary' : 'default'}
           danger={drawTool === 'polygon'}
+          style={darkToolBtnStyle(drawTool === 'polygon')}
           onClick={() => onChangeDrawTool('polygon')}
         >
           Vùng thửa
         </Button>
+
+        {barDivider}
 
         <Dropdown
           menu={{
@@ -272,12 +333,12 @@ export const CadastralEditorOverlay: React.FC<Props> = ({
             ],
           }}
         >
-          <Button size="small">Thửa đất</Button>
+          <Button size="small" style={darkGhostBtnStyle}>Thửa đất</Button>
         </Dropdown>
 
-        <label style={{ cursor: 'pointer' }}>
+        <label style={{ cursor: 'pointer', display: 'inline-flex' }}>
           <input type="file" accept=".geojson,.json" style={{ display: 'none' }} onChange={handleFileUpload} />
-          <Button size="small" icon={<UploadOutlined />} style={{ pointerEvents: 'none' }}>
+          <Button size="small" icon={<UploadOutlined />} style={{ ...darkGhostBtnStyle, pointerEvents: 'none' }}>
             Nhập GeoJSON
           </Button>
         </label>
@@ -290,12 +351,14 @@ export const CadastralEditorOverlay: React.FC<Props> = ({
             ],
           }}
         >
-          <Button size="small" icon={<DownloadOutlined />}>
+          <Button size="small" icon={<DownloadOutlined />} style={darkGhostBtnStyle}>
             Xuất
           </Button>
         </Dropdown>
 
-        <Space size={4} style={{ marginLeft: 4, flexShrink: 0, whiteSpace: 'nowrap' }}>
+        {barDivider}
+
+        <Space size={6} style={{ marginLeft: 2, flexShrink: 0, whiteSpace: 'nowrap' }}>
           <Text style={{ color: '#cbd5e1', fontSize: 12, whiteSpace: 'nowrap' }}>Tự lưu</Text>
           <Switch size="small" checked={autoSave} onChange={setAutoSave} />
         </Space>
@@ -304,12 +367,29 @@ export const CadastralEditorOverlay: React.FC<Props> = ({
           size="small"
           type="primary"
           icon={<SaveOutlined />}
+          style={{
+            background: '#2563eb',
+            borderColor: '#2563eb',
+            color: '#ffffff',
+            fontWeight: 600,
+            borderRadius: 7,
+            boxShadow: '0 2px 8px rgba(37, 99, 235, 0.35)',
+          }}
           onClick={() => message.success('Đã lưu toàn bộ đối tượng biên tập (Ctrl+S).')}
         >
           Lưu
         </Button>
 
-        <Button size="small" type="text" icon={<CloseOutlined style={{ color: '#fff' }} />} onClick={onClose} />
+        <Button
+          size="small"
+          type="text"
+          icon={<CloseOutlined style={{ color: '#cbd5e1' }} />}
+          onClick={onClose}
+          style={{
+            borderRadius: 7,
+            background: 'rgba(255, 255, 255, 0.06)',
+          }}
+        />
       </div>
 
       {/* Left Panel: 63 Layers & Objects */}
@@ -319,40 +399,64 @@ export const CadastralEditorOverlay: React.FC<Props> = ({
           top: 76,
           left: 14,
           bottom: 58,
-          width: 300,
+          width: 304,
           zIndex: 940,
-          background: '#ffffff',
-          borderRadius: 12,
-          boxShadow: '0 10px 30px rgba(15,23,42,0.2)',
+          background: 'rgba(255, 255, 255, 0.94)',
+          backdropFilter: 'blur(12px)',
+          border: '1px solid rgba(226, 232, 240, 0.9)',
+          borderRadius: 14,
+          boxShadow: '0 12px 32px rgba(15, 23, 42, 0.16)',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
         }}
       >
-        <div style={{ padding: '12px 14px', borderBottom: '1px solid #e5e9f0' }}>
+        <div
+          style={{
+            padding: '12px 14px',
+            borderBottom: '1px solid rgba(226, 232, 240, 0.9)',
+            background: 'rgba(248, 250, 252, 0.65)',
+          }}
+        >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <Text strong>Lớp bản vẽ 63</Text>
-            <Tag color="blue">{features.length} đối tượng</Tag>
+            <Text strong style={{ fontSize: 13.5, color: '#0f172a', letterSpacing: '-0.01em' }}>
+              Lớp bản vẽ 63
+            </Text>
+            <Tag
+              color="blue"
+              style={{
+                margin: 0,
+                borderRadius: 999,
+                fontWeight: 600,
+                fontSize: 11,
+                padding: '0 8px',
+              }}
+            >
+              {features.length} đối tượng
+            </Tag>
           </div>
           <Input
             size="small"
+            allowClear
             placeholder="Tìm lớp (VD: Ranh giới, Tường nhà...)"
             value={layerSearch}
             onChange={(e) => setLayerSearch(e.target.value)}
+            style={{ borderRadius: 8 }}
           />
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4, marginTop: 8 }}>
             <Space size={4}>
-              <Button size="small" style={{ fontSize: 11, padding: '0 6px' }} onClick={onShowAllLayers}>
+              <Button size="small" style={{ fontSize: 11, padding: '0 8px', borderRadius: 6 }} onClick={onShowAllLayers}>
                 Hiện tất cả
               </Button>
-              <Button size="small" style={{ fontSize: 11, padding: '0 6px' }} onClick={onHideAllLayers}>
+              <Button size="small" style={{ fontSize: 11, padding: '0 8px', borderRadius: 6 }} onClick={onHideAllLayers}>
                 Ẩn tất cả
               </Button>
             </Space>
             <Button
               size="small"
               type={onlyWithData ? 'primary' : 'default'}
-              style={{ fontSize: 11, padding: '0 6px' }}
+              danger={onlyWithData}
+              style={{ fontSize: 11, padding: '0 8px', borderRadius: 6 }}
               onClick={() => setOnlyWithData((v) => !v)}
             >
               Có dữ liệu
@@ -363,23 +467,30 @@ export const CadastralEditorOverlay: React.FC<Props> = ({
         <div style={{ flex: 1, overflowY: 'auto', padding: '6px 8px' }}>
           <List
             size="small"
+            split={false}
             dataSource={filteredLayers}
             renderItem={(layer) => {
               const count = layerCounts.get(layer.id) ?? 0;
               const isActive = activeLayerId === layer.id;
               const isLocked = lockedLayerIds.has(layer.id);
+              const isHovered = hoveredLayerId === layer.id;
               return (
                 <List.Item
                   style={{
                     padding: '6px 8px',
-                    borderRadius: 6,
+                    marginBottom: 2,
+                    borderRadius: 8,
                     cursor: 'pointer',
-                    background: isActive ? '#fff1f2' : 'transparent',
+                    background: isActive ? '#fff1f2' : isHovered ? '#f8fafc' : 'transparent',
+                    borderLeft: isActive ? '3px solid #d9232e' : '3px solid transparent',
+                    transition: 'background 0.15s ease, border-color 0.15s ease',
                   }}
+                  onMouseEnter={() => setHoveredLayerId(layer.id)}
+                  onMouseLeave={() => setHoveredLayerId((prev) => (prev === layer.id ? null : prev))}
                   onClick={() => onChangeActiveLayer(layer.id)}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: 6 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, flex: 1 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0, flex: 1 }}>
                       <Checkbox
                         checked={visibleLayerIds.has(layer.id)}
                         onClick={(e) => e.stopPropagation()}
@@ -391,21 +502,40 @@ export const CadastralEditorOverlay: React.FC<Props> = ({
                           height: 10,
                           borderRadius: '50%',
                           background: layer.color,
+                          boxShadow: '0 0 0 2px rgba(255, 255, 255, 0.95), 0 0 0 3px rgba(15, 23, 42, 0.14)',
                           display: 'inline-block',
                           flexShrink: 0,
                         }}
                       />
-                      <Text style={{ fontSize: 12 }} strong={isActive} ellipsis={{ tooltip: `Lớp ${layer.id}: ${layer.name}` }}>
+                      <Text
+                        style={{
+                          fontSize: 12,
+                          color: isActive ? '#be123c' : '#1e293b',
+                        }}
+                        strong={isActive}
+                        ellipsis={{ tooltip: `Lớp ${layer.id}: ${layer.name}` }}
+                      >
                         Lớp {layer.id}: {layer.name}
                       </Text>
                     </div>
                     <Space size={4} style={{ flexShrink: 0 }}>
-                      {count > 0 && <Badge count={count} style={{ backgroundColor: '#1976d2' }} />}
+                      {count > 0 && (
+                        <Badge
+                          count={count}
+                          style={{
+                            backgroundColor: isActive ? '#d9232e' : '#2563eb',
+                            boxShadow: 'none',
+                            fontSize: 10,
+                            fontWeight: 600,
+                          }}
+                        />
+                      )}
                       <Button
                         size="small"
                         type="text"
                         icon={isLocked ? <LockOutlined style={{ color: '#d9232e' }} /> : <UnlockOutlined style={{ color: '#94a3b8' }} />}
                         title={isLocked ? 'Mở khóa lớp' : 'Khóa lớp'}
+                        style={{ borderRadius: 6 }}
                         onClick={(e) => {
                           e.stopPropagation();
                           onToggleLayerLock(layer.id);
@@ -430,24 +560,56 @@ export const CadastralEditorOverlay: React.FC<Props> = ({
             bottom: 58,
             width: 320,
             zIndex: 940,
-            background: '#ffffff',
-            borderRadius: 12,
-            boxShadow: '0 10px 30px rgba(15,23,42,0.2)',
+            background: 'rgba(255, 255, 255, 0.94)',
+            backdropFilter: 'blur(12px)',
+            border: '1px solid rgba(226, 232, 240, 0.9)',
+            borderRadius: 14,
+            boxShadow: '0 12px 32px rgba(15, 23, 42, 0.16)',
             padding: 14,
             overflowY: 'auto',
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-            <Space>
-              <EditOutlined />
-              <Text strong>Thuộc tính: {selectedFeature.groupName}</Text>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              paddingBottom: 10,
+              marginBottom: 10,
+              borderBottom: '1px solid rgba(226, 232, 240, 0.9)',
+            }}
+          >
+            <Space size={8}>
+              <span
+                style={{
+                  width: 26,
+                  height: 26,
+                  borderRadius: 8,
+                  background: '#fff1f2',
+                  color: '#d9232e',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <EditOutlined />
+              </span>
+              <Text strong style={{ fontSize: 13.5, color: '#0f172a' }}>
+                Thuộc tính: {selectedFeature.groupName}
+              </Text>
             </Space>
-            <Button size="small" type="text" icon={<CloseOutlined />} onClick={() => onSelectFeature(null)} />
+            <Button
+              size="small"
+              type="text"
+              icon={<CloseOutlined />}
+              style={{ borderRadius: 6 }}
+              onClick={() => onSelectFeature(null)}
+            />
           </div>
 
           <Space direction="vertical" style={{ width: '100%' }} size={8}>
             <div>
-              <Text type="secondary" style={{ fontSize: 11 }}>Lớp bản vẽ (63 lớp)</Text>
+              <Text type="secondary" style={{ fontSize: 11, fontWeight: 500 }}>Lớp bản vẽ (63 lớp)</Text>
               <Select
                 size="small"
                 showSearch
@@ -466,7 +628,7 @@ export const CadastralEditorOverlay: React.FC<Props> = ({
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
               <div>
-                <Text type="secondary" style={{ fontSize: 11 }}>Số tờ</Text>
+                <Text type="secondary" style={{ fontSize: 11, fontWeight: 500 }}>Số tờ</Text>
                 <Input
                   size="small"
                   value={selectedFeature.properties.soTo ?? ''}
@@ -479,7 +641,7 @@ export const CadastralEditorOverlay: React.FC<Props> = ({
                 />
               </div>
               <div>
-                <Text type="secondary" style={{ fontSize: 11 }}>Số thửa</Text>
+                <Text type="secondary" style={{ fontSize: 11, fontWeight: 500 }}>Số thửa</Text>
                 <Input
                   size="small"
                   value={selectedFeature.properties.soThua ?? ''}
@@ -495,7 +657,7 @@ export const CadastralEditorOverlay: React.FC<Props> = ({
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
               <div>
-                <Text type="secondary" style={{ fontSize: 11 }}>Mã loại đất</Text>
+                <Text type="secondary" style={{ fontSize: 11, fontWeight: 500 }}>Mã loại đất</Text>
                 <Input
                   size="small"
                   value={selectedFeature.properties.maLoaiDat ?? ''}
@@ -508,7 +670,7 @@ export const CadastralEditorOverlay: React.FC<Props> = ({
                 />
               </div>
               <div>
-                <Text type="secondary" style={{ fontSize: 11 }}>Tỉ lệ</Text>
+                <Text type="secondary" style={{ fontSize: 11, fontWeight: 500 }}>Tỉ lệ</Text>
                 <Input
                   size="small"
                   value={selectedFeature.properties.tiLe ?? '1:500'}
@@ -522,18 +684,33 @@ export const CadastralEditorOverlay: React.FC<Props> = ({
               </div>
             </div>
 
-            <Divider style={{ margin: '8px 0' }} />
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
-              <Text type="secondary">Diện tích:</Text>
-              <Text strong>{selectedFeature.properties.areaM2?.toFixed(2) ?? '0.00'} m²</Text>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
-              <Text type="secondary">Chu vi:</Text>
-              <Text strong>{selectedFeature.properties.perimeterM?.toFixed(2) ?? '0.00'} m</Text>
+            <div
+              style={{
+                background: '#f8fafc',
+                border: '1px solid #e2e8f0',
+                borderRadius: 10,
+                padding: '8px 10px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 4,
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
+                <Text type="secondary">Diện tích:</Text>
+                <Text strong style={{ color: '#0f172a', fontVariantNumeric: 'tabular-nums' }}>
+                  {selectedFeature.properties.areaM2?.toFixed(2) ?? '0.00'} m²
+                </Text>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
+                <Text type="secondary">Chu vi:</Text>
+                <Text strong style={{ color: '#0f172a', fontVariantNumeric: 'tabular-nums' }}>
+                  {selectedFeature.properties.perimeterM?.toFixed(2) ?? '0.00'} m
+                </Text>
+              </div>
             </div>
 
-            <Divider style={{ margin: '8px 0' }} />
-            <Text strong style={{ fontSize: 12 }}>Tọa độ đỉnh (VN-2000 / EPSG:3405)</Text>
+            <Divider style={{ margin: '6px 0' }} />
+            <Text strong style={{ fontSize: 12, color: '#0f172a' }}>Tọa độ đỉnh (VN-2000 / EPSG:3405)</Text>
             <Table
               size="small"
               pagination={false}
@@ -551,6 +728,7 @@ export const CadastralEditorOverlay: React.FC<Props> = ({
               block
               size="small"
               icon={<DeleteOutlined />}
+              style={{ borderRadius: 8, fontWeight: 600 }}
               onClick={() => onDeleteFeature(selectedFeature.id)}
             >
               Xóa đối tượng này
@@ -567,28 +745,43 @@ export const CadastralEditorOverlay: React.FC<Props> = ({
           left: '50%',
           transform: 'translateX(-50%)',
           zIndex: 940,
-          background: 'rgba(20,23,26,0.9)',
-          color: '#fff',
-          padding: '6px 12px',
-          borderRadius: 8,
+          background: 'rgba(15, 23, 42, 0.88)',
+          backdropFilter: 'blur(12px)',
+          border: '1px solid rgba(255, 255, 255, 0.12)',
+          boxShadow: '0 8px 24px rgba(15, 23, 42, 0.28)',
+          color: '#f8fafc',
+          padding: '6px 14px',
+          borderRadius: 999,
           display: 'flex',
-          gap: 10,
+          gap: 12,
           alignItems: 'center',
           fontSize: 12,
           whiteSpace: 'nowrap',
         }}
       >
-        <Text style={{ color: '#94a3b8', fontSize: 12 }}>Bắt điểm:</Text>
-        <Checkbox checked={snapVertex} onChange={(e) => onChangeSnapVertex(e.target.checked)} style={{ color: '#fff' }}>
+        <Text style={{ color: '#94a3b8', fontSize: 12, fontWeight: 500 }}>Bắt điểm:</Text>
+        <Checkbox checked={snapVertex} onChange={(e) => onChangeSnapVertex(e.target.checked)} style={{ color: '#f1f5f9' }}>
           Bắt dính đỉnh
         </Checkbox>
-        <Checkbox checked={snapEdge} onChange={(e) => setSnapEdge(e.target.checked)} style={{ color: '#fff' }}>
+        <Checkbox checked={snapEdge} onChange={(e) => setSnapEdge(e.target.checked)} style={{ color: '#f1f5f9' }}>
           Cạnh
         </Checkbox>
-        <Checkbox checked={autoClose} onChange={(e) => setAutoClose(e.target.checked)} style={{ color: '#fff' }}>
+        <Checkbox checked={autoClose} onChange={(e) => setAutoClose(e.target.checked)} style={{ color: '#f1f5f9' }}>
           Tự khép
         </Checkbox>
-        <Tag color="geekblue" style={{ margin: 0 }}>VN-2000 (EPSG:3405)</Tag>
+        <Tag
+          style={{
+            margin: 0,
+            borderRadius: 999,
+            background: 'rgba(59, 130, 246, 0.18)',
+            borderColor: 'rgba(96, 165, 250, 0.4)',
+            color: '#93c5fd',
+            fontWeight: 600,
+            fontSize: 11,
+          }}
+        >
+          VN-2000 (EPSG:3405)
+        </Tag>
       </div>
     </>
   );

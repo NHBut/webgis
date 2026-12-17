@@ -1,14 +1,30 @@
 :root {
   --brand-red: #d9232e;
-  --brand-dark: #14171a;
-  --bg-page: #f2f5f9;
+  --brand-red-hover: #b91c1c;
+  --brand-red-soft: rgba(217, 35, 46, 0.1);
+  --brand-dark: #0f172a;
+  --brand-obsidian: #0b1120;
+  --bg-page: #f8fafc;
   --surface: #ffffff;
-  --border-subtle: #e5e9f0;
-  --text-primary: #1a202c;
-  --text-secondary: #5a6577;
+  --surface-muted: #f1f5f9;
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 20px 45px rgba(15, 23, 42, 0.1);
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --scrollbar-thumb: #cbd5e1;
+  --scrollbar-track: transparent;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -19,25 +35,143 @@ body,
   padding: 0;
   width: 100%;
   height: 100%;
-  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-sans);
   background: var(--bg-page);
   color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Standard scrollbars with @supports fallback for older WebKit */
+html,
+body,
+.geotwin-scroll,
+.geotwin-dark-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+.geotwin-dark-scroll {
+  --scrollbar-thumb: rgba(148, 163, 184, 0.35);
+}
+
+@supports not (scrollbar-color: auto) {
+  html,
+  body,
+  .geotwin-scroll,
+  .geotwin-dark-scroll {
+    scrollbar-width: auto;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  .geotwin-scroll::-webkit-scrollbar,
+  .geotwin-dark-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  html::-webkit-scrollbar-thumb,
+  body::-webkit-scrollbar-thumb,
+  .geotwin-scroll::-webkit-scrollbar-thumb,
+  .geotwin-dark-scroll::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+
+  html::-webkit-scrollbar-track,
+  body::-webkit-scrollbar-track,
+  .geotwin-scroll::-webkit-scrollbar-track,
+  .geotwin-dark-scroll::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
 }
 
 .brand-heading {
-  font-family: 'Roboto Condensed', sans-serif;
-  letter-spacing: 0.4px;
+  font-family: var(--font-sans);
+  letter-spacing: -0.02em;
 }
 
 .btn-gradient-primary {
-  background: linear-gradient(90deg, #16181d 0%, #c81e2b 100%) !important;
+  background: linear-gradient(135deg, #d9232e 0%, #b91c1c 100%) !important;
   border: none !important;
   color: #ffffff !important;
   font-weight: 600;
+  box-shadow: 0 4px 14px rgba(217, 35, 46, 0.25);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
 }
 
-.btn-gradient-primary:hover {
-  opacity: 0.92;
+.btn-gradient-primary:hover:not(:disabled) {
+  filter: brightness(1.05);
+  box-shadow: 0 6px 20px rgba(217, 35, 46, 0.34);
+  transform: translateY(-1px);
+}
+
+/* Smooth card hover transitions */
+.geotwin-card-hover {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.geotwin-card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(217, 35, 46, 0.22);
+  border-color: rgba(217, 35, 46, 0.45) !important;
+}
+
+/* Frosted-glass utility classes */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(226, 232, 240, 0.88);
+}
+
+.glass-dark {
+  background: rgba(15, 23, 42, 0.74);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+}
+
+/* Dark slate sider menu polish */
+.geotwin-dark-sider .ant-menu-dark {
+  background: transparent !important;
+}
+
+.geotwin-dark-sider .ant-menu-dark .ant-menu-item {
+  margin-inline: 8px;
+  width: calc(100% - 16px);
+  border-radius: 8px;
+  color: #cbd5e1;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.geotwin-dark-sider .ant-menu-dark .ant-menu-item:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+}
+
+.geotwin-dark-sider .ant-menu-dark .ant-menu-item-selected {
+  background: #d9232e !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(217, 35, 46, 0.35);
+}
+
+/* Responsive split layout for Login */
+.login-split-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+}
+
+@media (max-width: 960px) {
+  .login-split-shell {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Map floating toolbar matching 3dg.vn */
@@ -49,7 +183,7 @@ body,
   display: flex;
   flex-direction: column;
   gap: 6px;
-  background: rgba(20, 23, 26, 0.88);
+  background: rgba(15, 23, 42, 0.88);
   backdrop-filter: blur(8px);
   padding: 6px;
   border-radius: 10px;
@@ -86,7 +220,7 @@ body,
   bottom: 14px;
   left: 14px;
   z-index: 900;
-  background: rgba(20, 23, 26, 0.86);
+  background: rgba(15, 23, 42, 0.86);
   color: #f1f5f9;
   padding: 6px 12px;
   border-radius: 8px;
@@ -114,5 +248,5 @@ body,
 .leaflet-container {
   width: 100%;
   height: 100%;
-  background: #1a202c;
+  background: #0f172a;
 }

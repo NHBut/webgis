@@ -271,6 +271,63 @@ const Vr360PanoramaViewer: React.FC<{ pin: Vr360Pin }> = ({ pin }) => {
   );
 };
 
+interface FloatingMapToolButtonProps {
+  title: string;
+  icon: React.ReactNode;
+  active?: boolean;
+  onClick: () => void;
+}
+
+const FloatingMapToolButton: React.FC<FloatingMapToolButtonProps> = ({
+  title,
+  icon,
+  active = false,
+  onClick,
+}) => {
+  const [hovered, setHovered] = useState(false);
+
+  return (
+    <Tooltip placement="left" title={title}>
+      <button
+        type="button"
+        aria-label={title}
+        onClick={onClick}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        style={{
+          width: 34,
+          height: 34,
+          borderRadius: 10,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+          fontSize: 15,
+          border: active
+            ? '1px solid #d9232e'
+            : hovered
+              ? '1px solid rgba(217, 35, 46, 0.35)'
+              : '1px solid rgba(226, 232, 240, 0.9)',
+          background: active
+            ? 'linear-gradient(135deg, #e11d48 0%, #d9232e 100%)'
+            : hovered
+              ? '#fff1f2'
+              : 'rgba(255, 255, 255, 0.92)',
+          color: active ? '#ffffff' : hovered ? '#d9232e' : '#334155',
+          boxShadow: active
+            ? '0 3px 10px rgba(217, 35, 46, 0.36)'
+            : hovered
+              ? '0 4px 12px rgba(217, 35, 46, 0.14)'
+              : '0 2px 6px rgba(15, 23, 42, 0.08)',
+          transition: 'all 0.16s cubic-bezier(0.4, 0, 0.2, 1)',
+        }}
+      >
+        {icon}
+      </button>
+    </Tooltip>
+  );
+};
+
 export const Tiles2DView: React.FC = () => {
   const { project, camera, setCamera } = useOutletContext<WorkspaceOutletContext>();
   const { user } = useAuth();
@@ -1080,15 +1137,15 @@ export const Tiles2DView: React.FC = () => {
           top: editorOpen ? 76 : 14,
           left: editorOpen ? 328 : 14,
           zIndex: 945,
-          background: 'rgba(20, 23, 26, 0.88)',
-          backdropFilter: 'blur(8px)',
-          color: '#f1f5f9',
+          background: 'rgba(15, 23, 42, 0.88)',
+          backdropFilter: 'blur(12px)',
+          color: '#f8fafc',
           padding: '5px 12px',
           borderRadius: 999,
           display: 'flex',
           alignItems: 'center',
           gap: 10,
-          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
+          boxShadow: '0 8px 24px rgba(15, 23, 42, 0.28)',
           border: '1px solid rgba(255, 255, 255, 0.12)',
           transition: 'top 0.2s ease, left 0.2s ease',
         }}
@@ -1104,7 +1161,7 @@ export const Tiles2DView: React.FC = () => {
             flexShrink: 0,
           }}
         />
-        <Text style={{ color: '#f1f5f9', fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' }}>
+        <Text style={{ color: '#f8fafc', fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' }}>
           {onlineUsers.length} đang biên tập
         </Text>
         {onlineUsers.length > 0 && (
@@ -1116,7 +1173,7 @@ export const Tiles2DView: React.FC = () => {
                 backgroundColor: '#334155',
                 color: '#f8fafc',
                 fontSize: 11,
-                border: '1.5px solid #14171a',
+                border: '1.5px solid #0f172a',
               },
             }}
           >
@@ -1129,7 +1186,7 @@ export const Tiles2DView: React.FC = () => {
                     color: '#ffffff',
                     fontSize: 10,
                     fontWeight: 700,
-                    border: '1.5px solid #14171a',
+                    border: '1.5px solid #0f172a',
                     cursor: 'default',
                   }}
                 >
@@ -1142,83 +1199,115 @@ export const Tiles2DView: React.FC = () => {
       </div>
 
       {/* Right Floating Toolbar (15 controls matching 3dg.vn) */}
-      <div className="map-floating-toolbar" style={{ zIndex: 960 }}>
-        <Tooltip placement="left" title="Phóng to">
-          <button className="map-tool-btn" onClick={() => mapRef.current?.zoomIn()}><PlusOutlined /></button>
-        </Tooltip>
-        <Tooltip placement="left" title="Thu nhỏ">
-          <button className="map-tool-btn" onClick={() => mapRef.current?.zoomOut()}><MinusOutlined /></button>
-        </Tooltip>
-        <Tooltip placement="left" title="Đặt lại góc nhìn">
-          <button className="map-tool-btn" onClick={() => mapRef.current?.setView([project.center.lat, project.center.lng], project.center.zoom)}>
-            <ReloadOutlined />
-          </button>
-        </Tooltip>
-        <Tooltip placement="left" title="Tìm kiếm đối tượng">
-          <button className={`map-tool-btn ${activePanel === 'search' ? 'active' : ''}`} onClick={() => togglePanel('search')}>
-            <SearchOutlined />
-          </button>
-        </Tooltip>
-        <Tooltip placement="left" title="Danh sách ảnh trực giao">
-          <button className={`map-tool-btn ${activePanel === 'ortho' ? 'active' : ''}`} onClick={() => togglePanel('ortho')}>
-            <AppstoreOutlined />
-          </button>
-        </Tooltip>
-        <Tooltip placement="left" title="Danh sách bản vẽ kỹ thuật">
-          <button className={`map-tool-btn ${activePanel === 'cad' ? 'active' : ''}`} onClick={() => togglePanel('cad')}>
-            <FileTextOutlined />
-          </button>
-        </Tooltip>
-        <Tooltip placement="left" title="So sánh lớp">
-          <button className={`map-tool-btn ${activePanel === 'compare' ? 'active' : ''}`} onClick={() => togglePanel('compare')}>
-            <SplitCellsOutlined />
-          </button>
-        </Tooltip>
-        <Tooltip placement="left" title="Đo đạc 2D">
-          <button className={`map-tool-btn ${activePanel === 'measure' ? 'active' : ''}`} onClick={() => togglePanel('measure')}>
-            <ColumnWidthOutlined />
-          </button>
-        </Tooltip>
-        <Tooltip placement="left" title="Tìm vị trí">
-          <button className={`map-tool-btn ${activePanel === 'location' ? 'active' : ''}`} onClick={() => togglePanel('location')}>
-            <AimOutlined />
-          </button>
-        </Tooltip>
-        <Tooltip placement="left" title="Danh sách quy chủ">
-          <button className={`map-tool-btn ${activePanel === 'owners' ? 'active' : ''}`} onClick={() => togglePanel('owners')}>
-            <TeamOutlined />
-          </button>
-        </Tooltip>
-        <Tooltip placement="left" title="Biên tập dữ liệu (63 lớp)">
-          <button className={`map-tool-btn ${editorOpen ? 'active' : ''}`} onClick={() => setEditorOpen(!editorOpen)}>
-            <EditOutlined />
-          </button>
-        </Tooltip>
-        <Tooltip placement="left" title="Cài đặt dự án">
-          <button className={`map-tool-btn ${activePanel === 'settings' ? 'active' : ''}`} onClick={() => togglePanel('settings')}>
-            <SettingOutlined />
-          </button>
-        </Tooltip>
-        <Tooltip placement="left" title="Thay đổi bản đồ nền">
-          <button className={`map-tool-btn ${activePanel === 'basemap' ? 'active' : ''}`} onClick={() => togglePanel('basemap')}>
-            <GlobalOutlined />
-          </button>
-        </Tooltip>
-        <Tooltip placement="left" title="Bật/Tắt VR360">
-          <button className={`map-tool-btn ${showVr360 ? 'active' : ''}`} onClick={() => setShowVr360(!showVr360)}>
-            <CameraOutlined />
-          </button>
-        </Tooltip>
-        <Tooltip placement="left" title="Bật/Tắt bản vẽ kỹ thuật">
-          <button className={`map-tool-btn ${showCad ? 'active' : ''}`} onClick={() => setShowCad(!showCad)}>
-            <EnvironmentOutlined />
-          </button>
-        </Tooltip>
+      <div
+        className="map-floating-toolbar"
+        style={{
+          zIndex: 960,
+          background: 'rgba(255, 255, 255, 0.78)',
+          backdropFilter: 'blur(12px)',
+          border: '1px solid rgba(226, 232, 240, 0.9)',
+          borderRadius: 14,
+          padding: 6,
+          gap: 5,
+          boxShadow: '0 10px 28px rgba(15, 23, 42, 0.14)',
+        }}
+      >
+        <FloatingMapToolButton title="Phóng to" icon={<PlusOutlined />} onClick={() => mapRef.current?.zoomIn()} />
+        <FloatingMapToolButton title="Thu nhỏ" icon={<MinusOutlined />} onClick={() => mapRef.current?.zoomOut()} />
+        <FloatingMapToolButton
+          title="Đặt lại góc nhìn"
+          icon={<ReloadOutlined />}
+          onClick={() => mapRef.current?.setView([project.center.lat, project.center.lng], project.center.zoom)}
+        />
+        <div style={{ height: 1, background: 'rgba(148, 163, 184, 0.3)', margin: '2px 4px' }} />
+        <FloatingMapToolButton
+          title="Tìm kiếm đối tượng"
+          icon={<SearchOutlined />}
+          active={activePanel === 'search'}
+          onClick={() => togglePanel('search')}
+        />
+        <FloatingMapToolButton
+          title="Danh sách ảnh trực giao"
+          icon={<AppstoreOutlined />}
+          active={activePanel === 'ortho'}
+          onClick={() => togglePanel('ortho')}
+        />
+        <FloatingMapToolButton
+          title="Danh sách bản vẽ kỹ thuật"
+          icon={<FileTextOutlined />}
+          active={activePanel === 'cad'}
+          onClick={() => togglePanel('cad')}
+        />
+        <FloatingMapToolButton
+          title="So sánh lớp"
+          icon={<SplitCellsOutlined />}
+          active={activePanel === 'compare'}
+          onClick={() => togglePanel('compare')}
+        />
+        <FloatingMapToolButton
+          title="Đo đạc 2D"
+          icon={<ColumnWidthOutlined />}
+          active={activePanel === 'measure'}
+          onClick={() => togglePanel('measure')}
+        />
+        <FloatingMapToolButton
+          title="Tìm vị trí"
+          icon={<AimOutlined />}
+          active={activePanel === 'location'}
+          onClick={() => togglePanel('location')}
+        />
+        <FloatingMapToolButton
+          title="Danh sách quy chủ"
+          icon={<TeamOutlined />}
+          active={activePanel === 'owners'}
+          onClick={() => togglePanel('owners')}
+        />
+        <FloatingMapToolButton
+          title="Biên tập dữ liệu (63 lớp)"
+          icon={<EditOutlined />}
+          active={editorOpen}
+          onClick={() => setEditorOpen(!editorOpen)}
+        />
+        <div style={{ height: 1, background: 'rgba(148, 163, 184, 0.3)', margin: '2px 4px' }} />
+        <FloatingMapToolButton
+          title="Cài đặt dự án"
+          icon={<SettingOutlined />}
+          active={activePanel === 'settings'}
+          onClick={() => togglePanel('settings')}
+        />
+        <FloatingMapToolButton
+          title="Thay đổi bản đồ nền"
+          icon={<GlobalOutlined />}
+          active={activePanel === 'basemap'}
+          onClick={() => togglePanel('basemap')}
+        />
+        <FloatingMapToolButton
+          title="Bật/Tắt VR360"
+          icon={<CameraOutlined />}
+          active={showVr360}
+          onClick={() => setShowVr360(!showVr360)}
+        />
+        <FloatingMapToolButton
+          title="Bật/Tắt bản vẽ kỹ thuật"
+          icon={<EnvironmentOutlined />}
+          active={showCad}
+          onClick={() => setShowCad(!showCad)}
+        />
       </div>
 
       {/* Floating Tool Panels */}
       {activePanel && (
-        <div className="map-floating-panel" style={{ padding: 16 }}>
+        <div
+          className="map-floating-panel"
+          style={{
+            padding: 16,
+            background: 'rgba(255, 255, 255, 0.94)',
+            backdropFilter: 'blur(12px)',
+            border: '1px solid rgba(226, 232, 240, 0.9)',
+            borderRadius: 14,
+            boxShadow: '0 12px 32px rgba(15, 23, 42, 0.16)',
+          }}
+        >
           {activePanel === 'ortho' && (
             <>
               <Text strong>Danh sách ảnh trực giao ({orthoStates.length})</Text>
@@ -1515,24 +1604,34 @@ export const Tiles2DView: React.FC = () => {
             left: '50%',
             transform: 'translateX(-50%)',
             zIndex: 1000,
-            background: 'rgba(20, 23, 26, 0.94)',
-            backdropFilter: 'blur(8px)',
-            color: '#fff',
+            background: 'rgba(15, 23, 42, 0.9)',
+            backdropFilter: 'blur(12px)',
+            color: '#f8fafc',
             padding: '8px 16px',
             borderRadius: 999,
             display: 'flex',
             alignItems: 'center',
-            gap: 10,
-            boxShadow: '0 10px 28px rgba(0, 0, 0, 0.38)',
+            gap: 8,
+            boxShadow: '0 10px 28px rgba(15, 23, 42, 0.38)',
             border: '1px solid rgba(255, 255, 255, 0.14)',
             whiteSpace: 'nowrap',
           }}
         >
-          <Text style={{ color: '#facc15', fontSize: 12, fontWeight: 600 }}>
+          <span
+            style={{
+              background: 'rgba(250, 204, 21, 0.14)',
+              border: '1px solid rgba(250, 204, 21, 0.35)',
+              color: '#fde047',
+              fontSize: 12,
+              fontWeight: 600,
+              padding: '2px 10px',
+              borderRadius: 999,
+            }}
+          >
             {drawTool === 'polygon'
               ? `Đang vẽ vùng: ${draftPoints.length} đỉnh`
               : `Đang vẽ đường: ${draftPoints.length} đỉnh`}
-          </Text>
+          </span>
           {(() => {
             const isCompleteDisabled =
               drawTool === 'polygon' ? draftPoints.length < 3 : draftPoints.length < 2;
@@ -1543,8 +1642,20 @@ export const Tiles2DView: React.FC = () => {
                 disabled={isCompleteDisabled}
                 style={
                   isCompleteDisabled
-                    ? { color: '#cbd5e1', background: '#334155', borderColor: '#475569' }
-                    : undefined
+                    ? {
+                        color: '#94a3b8',
+                        background: 'rgba(255, 255, 255, 0.08)',
+                        borderColor: 'rgba(255, 255, 255, 0.12)',
+                        borderRadius: 999,
+                      }
+                    : {
+                        background: '#2563eb',
+                        borderColor: '#2563eb',
+                        color: '#ffffff',
+                        fontWeight: 600,
+                        borderRadius: 999,
+                        boxShadow: '0 2px 8px rgba(37, 99, 235, 0.4)',
+                      }
                 }
                 onClick={() => finishDraftDrawing(draftPoints)}
               >
@@ -1554,6 +1665,12 @@ export const Tiles2DView: React.FC = () => {
           })()}
           <Button
             size="small"
+            style={{
+              background: 'rgba(255, 255, 255, 0.09)',
+              borderColor: 'rgba(255, 255, 255, 0.16)',
+              color: '#f1f5f9',
+              borderRadius: 999,
+            }}
             onClick={() => setDraftPoints((prev) => prev.slice(0, -1))}
           >
             Lùi 1 điểm (Backspace)
@@ -1561,6 +1678,13 @@ export const Tiles2DView: React.FC = () => {
           <Button
             size="small"
             danger
+            style={{
+              background: 'rgba(225, 29, 72, 0.18)',
+              borderColor: 'rgba(244, 63, 94, 0.45)',
+              color: '#fda4af',
+              fontWeight: 600,
+              borderRadius: 999,
+            }}
             onClick={() => {
               setDraftPoints([]);
               setHoverPoint(null);
@@ -1574,7 +1698,15 @@ export const Tiles2DView: React.FC = () => {
       {/* Bottom VN-2000 Status Bar */}
       <div
         className="map-status-bar"
-        style={editorOpen ? { gap: 8, padding: '6px 10px', fontSize: 11 } : undefined}
+        style={{
+          background: 'rgba(15, 23, 42, 0.88)',
+          backdropFilter: 'blur(12px)',
+          border: '1px solid rgba(255, 255, 255, 0.12)',
+          boxShadow: '0 6px 20px rgba(15, 23, 42, 0.24)',
+          borderRadius: 10,
+          fontVariantNumeric: 'tabular-nums',
+          ...(editorOpen ? { gap: 8, padding: '6px 10px', fontSize: 11 } : {}),
+        }}
       >
         {!editorOpen && (
           <span><strong>VN-2000 (EPSG:3405)</strong></span>

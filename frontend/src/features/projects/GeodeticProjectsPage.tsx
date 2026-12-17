@@ -96,6 +96,7 @@ export const GeodeticProjectsPage: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
+  const [brokenThumbs, setBrokenThumbs] = useState<Record<string, boolean>>({});
   const [form] = Form.useForm();
 
   const moduleParam = searchParams.get('module');
@@ -161,55 +162,103 @@ export const GeodeticProjectsPage: React.FC = () => {
   const pagedProjects = projects.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   return (
-    <Layout style={{ minHeight: '100vh' }}>
+    <Layout style={{ minHeight: '100vh', background: '#f8fafc' }}>
       <Sider
         collapsible
         collapsed={collapsed}
-        collapsedWidth={68}
-        width={220}
+        collapsedWidth={72}
+        width={232}
         trigger={null}
-        theme="light"
-        style={{ borderRight: '1px solid #e5e9f0' }}
+        theme="dark"
+        className="geotwin-dark-sider geotwin-dark-scroll"
+        style={{
+          background: '#0f172a',
+          borderRight: '1px solid rgba(255, 255, 255, 0.06)',
+          position: 'sticky',
+          top: 0,
+          height: '100vh',
+          overflowY: 'auto',
+        }}
       >
         <div
           style={{
             height: 64,
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            borderBottom: '1px solid #e5e9f0',
+            justifyContent: collapsed ? 'center' : 'flex-start',
+            padding: collapsed ? '0 12px' : '0 20px',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
             cursor: 'pointer',
+            gap: 10,
           }}
           onClick={() => navigate('/vi')}
           title="Về trang chủ 3dg"
         >
-          <span className="brand-heading" style={{ fontSize: 24, fontWeight: 700, color: '#14171a' }}>
+          <span className="brand-heading" style={{ fontSize: 24, fontWeight: 800, color: '#ffffff' }}>
             3<span style={{ color: '#d9232e' }}>dg</span>
           </span>
+          {!collapsed && (
+            <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.14em', color: '#94a3b8' }}>
+              3DGIS
+            </span>
+          )}
         </div>
-        <Menu mode="inline" selectedKeys={[activeModule.key]} items={sidebarItems} style={{ borderInlineEnd: 'none' }} />
+        <Menu
+          theme="dark"
+          mode="inline"
+          selectedKeys={[activeModule.key]}
+          items={sidebarItems}
+          style={{ borderInlineEnd: 'none', padding: '12px 0' }}
+        />
       </Sider>
 
-      <Layout>
+      <Layout style={{ background: '#f8fafc', minWidth: 0 }}>
         <Header
           style={{
+            height: 64,
             background: '#ffffff',
-            borderBottom: '1px solid #e5e9f0',
+            borderBottom: '1px solid #e2e8f0',
+            boxShadow: '0 1px 3px rgba(15, 23, 42, 0.03)',
             padding: '0 24px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            position: 'sticky',
+            top: 0,
+            zIndex: 40,
           }}
         >
-          <Space>
+          <Space size={12}>
             <Button
               type="text"
               icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
               onClick={() => setCollapsed(!collapsed)}
+              style={{ color: '#334155', fontSize: 16 }}
             />
-            <Title level={4} style={{ margin: 0 }}>
+            <span
+              style={{
+                width: 4,
+                height: 18,
+                borderRadius: 2,
+                background: '#d9232e',
+                display: 'inline-block',
+              }}
+            />
+            <Title level={4} style={{ margin: 0, fontWeight: 700, color: '#0f172a', fontSize: 17 }}>
               {activeModule.title}
             </Title>
+            <Tag
+              style={{
+                margin: 0,
+                borderRadius: 999,
+                background: '#f1f5f9',
+                border: '1px solid #e2e8f0',
+                color: '#475569',
+                fontWeight: 600,
+              }}
+            >
+              {projects.length} dự án
+            </Tag>
           </Space>
 
           <Dropdown
@@ -228,117 +277,298 @@ export const GeodeticProjectsPage: React.FC = () => {
               ],
             }}
           >
-            <Space style={{ cursor: 'pointer' }}>
-              <Avatar style={{ background: '#d9232e' }}>{user?.fullName?.[0] ?? 'U'}</Avatar>
-              <Text strong>{user?.fullName}</Text>
+            <Space
+              style={{
+                cursor: 'pointer',
+                padding: '4px 10px',
+                borderRadius: 10,
+                border: '1px solid #e2e8f0',
+                background: '#ffffff',
+              }}
+            >
+              <Avatar size={30} style={{ background: '#d9232e', fontWeight: 700 }}>
+                {(user?.fullName?.[0] ?? user?.username?.[0] ?? 'U').toUpperCase()}
+              </Avatar>
+              <Text strong style={{ fontSize: 13, color: '#0f172a' }}>
+                {user?.fullName ?? user?.username}
+              </Text>
             </Space>
           </Dropdown>
         </Header>
 
-        <Content style={{ padding: 24, background: '#f2f5f9' }}>
-          {/* Search + Create */}
+        <Content style={{ padding: 24, background: '#f8fafc' }}>
+          {/* Refined Filter & Search Bar */}
           <div
             style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: 12,
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: 16,
+              background: '#ffffff',
+              border: '1px solid #e2e8f0',
+              borderRadius: 14,
+              padding: '16px 18px',
+              marginBottom: 24,
+              boxShadow: '0 2px 10px rgba(15, 23, 42, 0.03)',
             }}
           >
-            <Space wrap>
-              <Input
-                placeholder="Tìm kiếm dự án theo tên, mô tả, hoặc tag..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                onPressEnter={fetchProjects}
-                style={{ width: 340 }}
-                prefix={<SearchOutlined />}
-                allowClear
-              />
-              <Button type="primary" danger onClick={fetchProjects}>
-                Tìm kiếm
-              </Button>
-            </Space>
-
-            <Button type="primary" icon={<PlusOutlined />} className="btn-gradient-primary" onClick={() => setCreateOpen(true)}>
-              Tạo dự án mới
-            </Button>
-          </div>
-
-          {/* Resource-type filter pills */}
-          <div style={{ display: 'flex', gap: 8, marginBottom: 24, flexWrap: 'wrap' }}>
-            {MODALITIES.map((m) => {
-              const active = modality === m.key;
-              return (
-                <Button
-                  key={m.key}
-                  type={active ? 'primary' : 'default'}
-                  danger={active}
-                  shape="round"
-                  onClick={() => setModality(m.key)}
-                  style={
-                    active
-                      ? { background: '#d9232e', borderColor: '#d9232e', fontWeight: 600 }
-                      : { borderColor: '#d0d7e2', color: '#475569' }
-                  }
-                >
-                  {m.label}
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: 12,
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                marginBottom: 14,
+              }}
+            >
+              <Space wrap>
+                <Input
+                  placeholder="Tìm kiếm dự án theo tên, mô tả, hoặc tag..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  onPressEnter={fetchProjects}
+                  style={{ width: 340, maxWidth: '100%' }}
+                  prefix={<SearchOutlined style={{ color: '#94a3b8' }} />}
+                  allowClear
+                />
+                <Button type="primary" danger onClick={fetchProjects} style={{ borderRadius: 10 }}>
+                  Tìm kiếm
                 </Button>
-              );
-            })}
+              </Space>
+
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                className="btn-gradient-primary"
+                onClick={() => setCreateOpen(true)}
+                style={{ borderRadius: 10 }}
+              >
+                Tạo dự án mới
+              </Button>
+            </div>
+
+            {/* Resource-type filter pills */}
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+              <Text type="secondary" style={{ fontSize: 12, fontWeight: 600, marginRight: 4 }}>
+                Định dạng:
+              </Text>
+              {MODALITIES.map((m) => {
+                const active = modality === m.key;
+                return (
+                  <Button
+                    key={m.key}
+                    size="small"
+                    type={active ? 'primary' : 'default'}
+                    danger={active}
+                    shape="round"
+                    onClick={() => setModality(m.key)}
+                    style={
+                      active
+                        ? {
+                            background: '#d9232e',
+                            borderColor: '#d9232e',
+                            fontWeight: 600,
+                            paddingInline: 14,
+                            height: 30,
+                          }
+                        : {
+                            borderColor: '#e2e8f0',
+                            background: '#f8fafc',
+                            color: '#475569',
+                            fontWeight: 500,
+                            paddingInline: 14,
+                            height: 30,
+                          }
+                    }
+                  >
+                    {m.label}
+                  </Button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Project Grid */}
           {pagedProjects.length === 0 && !loading ? (
-            <Empty description="Không tìm thấy dự án nào" />
+            <div
+              style={{
+                background: '#ffffff',
+                border: '1px solid #e2e8f0',
+                borderRadius: 14,
+                padding: 48,
+              }}
+            >
+              <Empty description="Không tìm thấy dự án nào" />
+            </div>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 20 }}>
               {pagedProjects.map((p) => {
                 const coords = `?lng=${p.center.lng}&lat=${p.center.lat}&zoom=${p.center.zoom}`;
+                const showImg = Boolean(p.thumbnailUrl) && !brokenThumbs[p.id];
                 return (
                   <Card
                     key={p.id}
                     hoverable
+                    className="geotwin-card-hover"
                     onClick={() => navigate(`/vi/geodetic/projects/${p.id}/tiles${coords}`)}
-                    style={{ borderRadius: 12, overflow: 'hidden', cursor: 'pointer' }}
+                    style={{
+                      borderRadius: 14,
+                      overflow: 'hidden',
+                      cursor: 'pointer',
+                      border: '1px solid #e2e8f0',
+                      background: '#ffffff',
+                    }}
+                    styles={{ body: { padding: '16px 18px 18px' } }}
                     cover={
-                      <div style={{ height: 185, position: 'relative', overflow: 'hidden' }}>
-                        <img
-                          src={p.thumbnailUrl}
-                          alt={p.name}
-                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      <div
+                        style={{
+                          aspectRatio: '16 / 9',
+                          position: 'relative',
+                          overflow: 'hidden',
+                          background: 'linear-gradient(135deg, #0b1120 0%, #1e293b 60%, #450a0a 100%)',
+                        }}
+                      >
+                        {/* Topographic SVG Backdrop */}
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 400 225"
+                          preserveAspectRatio="none"
+                          style={{
+                            position: 'absolute',
+                            inset: 0,
+                            width: '100%',
+                            height: '100%',
+                            opacity: 0.28,
+                          }}
+                        >
+                          <path
+                            d="M0,130 C90,80 170,170 260,110 C320,70 360,120 400,90"
+                            fill="none"
+                            stroke="#94a3b8"
+                            strokeWidth="1.2"
+                          />
+                          <path
+                            d="M0,165 C110,120 190,195 290,145 C340,120 375,155 400,140"
+                            fill="none"
+                            stroke="#d9232e"
+                            strokeWidth="1.2"
+                          />
+                          <circle cx="310" cy="70" r="46" fill="none" stroke="#cbd5e1" strokeWidth="0.8" strokeDasharray="3 4" />
+                        </svg>
+
+                        {showImg && (
+                          <img
+                            src={p.thumbnailUrl}
+                            alt={p.name}
+                            onError={() => setBrokenThumbs((prev) => ({ ...prev, [p.id]: true }))}
+                            style={{
+                              position: 'relative',
+                              width: '100%',
+                              height: '100%',
+                              objectFit: 'cover',
+                              display: 'block',
+                            }}
+                          />
+                        )}
+
+                        <div
+                          style={{
+                            position: 'absolute',
+                            inset: 0,
+                            background: 'linear-gradient(180deg, rgba(15,23,42,0.18) 0%, rgba(15,23,42,0.62) 100%)',
+                            pointerEvents: 'none',
+                          }}
                         />
-                        <div style={{ position: 'absolute', top: 10, left: 10, display: 'flex', gap: 6 }}>
-                          <Tag color="red">VN-2000 ({p.meridian})</Tag>
+
+                        <div style={{ position: 'absolute', top: 10, left: 10, right: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                          <Tag
+                            style={{
+                              margin: 0,
+                              background: 'rgba(15, 23, 42, 0.78)',
+                              backdropFilter: 'blur(6px)',
+                              border: '1px solid rgba(255, 255, 255, 0.16)',
+                              color: '#f8fafc',
+                              fontWeight: 600,
+                              fontSize: 11,
+                              borderRadius: 999,
+                            }}
+                          >
+                            VN-2000 ({p.meridian})
+                          </Tag>
+
+                          <Tag
+                            style={{
+                              margin: 0,
+                              background: 'rgba(217, 35, 46, 0.9)',
+                              border: 'none',
+                              color: '#ffffff',
+                              fontWeight: 700,
+                              fontSize: 10.5,
+                              borderRadius: 999,
+                            }}
+                          >
+                            {p.modalities?.length ?? 0} lớp dữ liệu
+                          </Tag>
                         </div>
                       </div>
                     }
                   >
-                    <Text type="secondary" style={{ fontSize: 11, fontWeight: 600 }}>
+                    <Text
+                      type="secondary"
+                      style={{
+                        fontSize: 11,
+                        fontWeight: 700,
+                        letterSpacing: '0.05em',
+                        color: '#64748b',
+                      }}
+                    >
                       NGÀY TẠO {new Date(p.createdAt).toLocaleDateString('vi-VN')}
                     </Text>
-                    <Title level={5} style={{ marginTop: 4, marginBottom: 8 }}>
+                    <Title
+                      level={5}
+                      style={{
+                        marginTop: 4,
+                        marginBottom: 6,
+                        fontWeight: 700,
+                        color: '#0f172a',
+                        fontSize: 16,
+                      }}
+                    >
                       {p.name}
                     </Title>
-                    <Text type="secondary" ellipsis={{ tooltip: p.description }} style={{ display: 'block', marginBottom: 14 }}>
+                    <Text
+                      type="secondary"
+                      ellipsis={{ tooltip: p.description }}
+                      style={{ display: 'block', marginBottom: 14, fontSize: 13 }}
+                    >
                       {p.description || 'Dự án dữ liệu không gian 2D/3D'}
                     </Text>
 
                     <Space size={6} wrap>
                       {QUICK_JUMPS.map((jump) => {
                         const hasModality = p.modalities?.includes(jump.modality);
+                        const isPrimary = jump.key === '2d';
                         return (
                           <Tooltip key={jump.key} title={jump.tooltip}>
                             <Button
                               size="small"
-                              type={jump.key === '2d' ? 'primary' : 'default'}
-                              danger={jump.key === '2d'}
+                              shape="round"
+                              type={isPrimary ? 'primary' : 'default'}
+                              danger={isPrimary}
                               style={
-                                jump.key !== '2d' && hasModality
-                                  ? { borderColor: '#d9232e', color: '#d9232e', fontWeight: 600 }
-                                  : { fontWeight: 600 }
+                                isPrimary
+                                  ? { fontWeight: 700, paddingInline: 11 }
+                                  : hasModality
+                                    ? {
+                                        borderColor: 'rgba(217, 35, 46, 0.45)',
+                                        color: '#d9232e',
+                                        background: 'rgba(217, 35, 46, 0.05)',
+                                        fontWeight: 700,
+                                        paddingInline: 11,
+                                      }
+                                    : {
+                                        borderColor: '#e2e8f0',
+                                        color: '#64748b',
+                                        fontWeight: 600,
+                                        paddingInline: 11,
+                                      }
                               }
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -352,6 +582,13 @@ export const GeodeticProjectsPage: React.FC = () => {
                       })}
                       <Button
                         size="small"
+                        shape="round"
+                        style={{
+                          borderColor: '#cbd5e1',
+                          color: '#0f172a',
+                          fontWeight: 600,
+                          paddingInline: 12,
+                        }}
                         onClick={(e) => {
                           e.stopPropagation();
                           navigate(`/vi/geodetic/projects/${p.id}/parcel-owner${coords}`);
@@ -366,8 +603,17 @@ export const GeodeticProjectsPage: React.FC = () => {
             </div>
           )}
 
-          <div style={{ marginTop: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Text type="secondary">
+          <div
+            style={{
+              marginTop: 24,
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 12,
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
+            <Text type="secondary" style={{ fontSize: 13 }}>
               Hiển thị {String(pagedProjects.length).padStart(2, '0')} / {projects.length} dự án
             </Text>
             <Pagination
